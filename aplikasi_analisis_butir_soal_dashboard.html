@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Analisis Butir Soal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+  <!-- 
+    Dibuat oleh: Aura Putri Kireina (2405963) - Pilkom 4A
+    Tanggal: 6 Juni 2026
+    Desripsi Aplikasi:
+    Ini adalah aplikasi analisis butir soal berbasis web yang dibuat untuk memenuhi Ujian Akhir Semester mata kuliah Evaluasi Pembelajaran.
+    Aplikasi ini memungkinkan pengguna untuk memasukkan data jawaban siswa, menghitung validitas, daya pembeda, tingkat kesukaran, dan reliabilitas soal, serta menampilkan hasil analisis secara interaktif. 
+    Terdapat juga panduan rumus untuk membantu pengguna memahami konsep di balik analisis butir soal. 
+  -->
+
+  <div class="app">
+
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="ti ti-school" aria-hidden="true"></i></div>
+        <div class="logo-text">Analisis<span>Soal</span></div>
+      </div>
+
+      <div class="nav-label">Menu</div>
+      <div class="nav-item active" onclick="navTo('input',this)"><i class="ti ti-home" aria-hidden="true"></i> Dashboard
+      </div>
+      <div class="nav-item" onclick="navTo('input',this)"><i class="ti ti-edit" aria-hidden="true"></i> Input Data</div>
+      <div class="nav-item" onclick="navTo('hasil',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i> Hasil
+        Analisis <span class="badge" id="valid-badge">–</span></div>
+      <div class="nav-item" onclick="navTo('teori',this)"><i class="ti ti-book" aria-hidden="true"></i> Panduan Rumus
+      </div>
+
+      <div class="nav-label" style="margin-top:14px">Aksi</div>
+      <div class="nav-item" onclick="loadContoh()"><i class="ti ti-database" aria-hidden="true"></i> Contoh Data</div>
+      <div class="nav-item" onclick="clearAll()"><i class="ti ti-refresh" aria-hidden="true"></i> Reset</div>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="avatar">AU</div>
+          <div>
+            <div class="user-name">Aura Putri Kireina 2405963</div>
+            <div class="user-role">Mahasiswa Pilkom 4A</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="page-title" id="page-title">Dashboard</div>
+      </div>
+
+      <div class="content">
+
+        <div id="page-input" class="page active">
+          <div class="section-title"><i class="ti ti-settings" aria-hidden="true"></i> Konfigurasi</div>
+          <div class="config-card">
+            <div class="config-row">
+              <div class="field"><label>Jumlah Siswa</label><input type="number" id="nSiswa" value="10" min="5" max="50"
+                  style="width:88px" onchange="buildTable()"></div>
+              <div class="field"><label>Jumlah Soal</label><input type="number" id="nSoal" value="10" min="2" max="30"
+                  style="width:88px" onchange="buildTable()"></div>
+              <div class="field"><label>Signifikansi</label>
+                <select id="alpha" style="width:100px">
+                  <option value="0.05">α = 0.05</option>
+                  <option value="0.01">α = 0.01</option>
+                </select>
+              </div>
+              <div class="field"><label>&nbsp;</label>
+                <div style="display:flex;gap:6px">
+                  <button class="btn" onclick="buildTable()"><i class="ti ti-table" aria-hidden="true"></i> Buat
+                    Tabel</button>
+                  <button class="btn btn-primary" onclick="hitung()"><i class="ti ti-calculator" aria-hidden="true"></i>
+                    Hitung</button>
+                </div>
+              </div>
+            </div>
+            <p class="tip">Isi kunci jawaban (baris pertama) dan jawaban siswa (huruf A–E). Skor otomatis terhitung
+              real-time.</p>
+          </div>
+
+          <div class="section-title"><i class="ti ti-table" aria-hidden="true"></i> Tabel Jawaban</div>
+          <div class="tbl-card">
+            <div class="tbl-header">
+              <div class="tbl-header-title"><i class="ti ti-users" aria-hidden="true"></i> Data Jawaban Siswa</div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-success" onclick="loadContoh()"><i class="ti ti-database" aria-hidden="true"></i>
+                  Contoh</button>
+              </div>
+            </div>
+            <div class="tbl-wrap" id="tableWrap"></div>
+          </div>
+        </div>
+
+        <div id="page-hasil" class="page">
+          <div id="hasilContent">
+            <div class="hasil-empty">
+              <i class="ti ti-chart-bar" aria-hidden="true"></i>
+              <p style="font-weight:500;margin-bottom:4px">Belum ada hasil analisis</p>
+              <p style="font-size:12px">Isi data lalu klik Hitung di tab Input Data</p>
+              <button class="btn btn-primary" style="margin-top:14px" onclick="navTo('input',null)"><i
+                  class="ti ti-arrow-left" aria-hidden="true"></i> Ke Input Data</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="page-teori" class="page">
+          <div class="section-title"><i class="ti ti-book" aria-hidden="true"></i> Panduan Rumus Analisis Butir Soal
+          </div>
+          <div class="teori-list">
+            <div class="teori-card">
+              <div class="teori-head">
+                <div class="teori-num n1">1</div>
+                <h3>Validitas — Korelasi Point-Biserial</h3>
+              </div>
+              <div class="formula fl1">r_pbis = ((Mp − Mt) / St) × √(p / q)</div>
+              <p class="teori-desc">Mp = rata-rata skor total yang menjawab benar · Mt = rata-rata skor total seluruh
+                siswa · St = standar deviasi · p = proporsi benar · q = 1−p</p>
+              <table class="mini-table">
+                <tr>
+                  <th>r_pbis</th>
+                  <th>Kategori</th>
+                </tr>
+                <tr>
+                  <td>≥ 0.40</td>
+                  <td><span class="tag tv">Sangat Valid</span></td>
+                </tr>
+                <tr>
+                  <td>0.30–0.39</td>
+                  <td><span class="tag tok">Valid</span></td>
+                </tr>
+                <tr>
+                  <td>0.20–0.29</td>
+                  <td><span class="tag twarn">Cukup Valid</span></td>
+                </tr>
+                <tr>
+                  <td>&lt; 0.20</td>
+                  <td><span class="tag tbad">Tidak Valid</span></td>
+                </tr>
+              </table>
+            </div>
+            <div class="teori-card">
+              <div class="teori-head">
+                <div class="teori-num n2">2</div>
+                <h3>Daya Pembeda</h3>
+              </div>
+              <div class="formula fl2">D = (BA / JA) − (BB / JB)</div>
+              <p class="teori-desc">BA/BB = jumlah benar kelompok atas/bawah · JA/JB = jumlah siswa tiap kelompok (50%
+                dari total)</p>
+              <table class="mini-table">
+                <tr>
+                  <th>D</th>
+                  <th>Kategori</th>
+                </tr>
+                <tr>
+                  <td>≥ 0.40</td>
+                  <td><span class="tag tsb">Sangat Baik</span></td>
+                </tr>
+                <tr>
+                  <td>0.30–0.39</td>
+                  <td><span class="tag tb">Baik</span></td>
+                </tr>
+                <tr>
+                  <td>0.20–0.29</td>
+                  <td><span class="tag tc">Cukup</span></td>
+                </tr>
+                <tr>
+                  <td>0.00–0.19</td>
+                  <td><span class="tag tj">Jelek</span></td>
+                </tr>
+                <tr>
+                  <td>&lt; 0</td>
+                  <td><span class="tag tbad">Sangat Jelek</span></td>
+                </tr>
+              </table>
+            </div>
+            <div class="teori-card">
+              <div class="teori-head">
+                <div class="teori-num n3">3</div>
+                <h3>Tingkat Kesukaran</h3>
+              </div>
+              <div class="formula fl3">P = B / JS</div>
+              <p class="teori-desc">B = jumlah siswa menjawab benar · JS = jumlah seluruh siswa</p>
+              <table class="mini-table">
+                <tr>
+                  <th>P</th>
+                  <th>Kategori</th>
+                </tr>
+                <tr>
+                  <td>&gt; 0.70</td>
+                  <td><span class="tag tm">Mudah</span></td>
+                </tr>
+                <tr>
+                  <td>0.30–0.70</td>
+                  <td><span class="tag ts">Sedang</span></td>
+                </tr>
+                <tr>
+                  <td>&lt; 0.30</td>
+                  <td><span class="tag tsk">Sukar</span></td>
+                </tr>
+              </table>
+            </div>
+            <div class="teori-card">
+              <div class="teori-head">
+                <div class="teori-num n4">4</div>
+                <h3>Reliabilitas — KR-20</h3>
+              </div>
+              <div class="formula fl4">r₁₁ = (n / (n−1)) × (1 − Σpq / S²t)</div>
+              <p class="teori-desc">n = jumlah soal · p = proporsi benar · q = 1−p · S²t = varians skor total</p>
+              <table class="mini-table">
+                <tr>
+                  <th>r₁₁</th>
+                  <th>Kategori</th>
+                </tr>
+                <tr>
+                  <td>≥ 0.70</td>
+                  <td><span class="tag tsb">Tinggi (Reliabel)</span></td>
+                </tr>
+                <tr>
+                  <td>0.40–0.69</td>
+                  <td><span class="tag tc">Sedang</span></td>
+                </tr>
+                <tr>
+                  <td>&lt; 0.40</td>
+                  <td><span class="tag tbad">Rendah</span></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const R_TABEL = { "0.05": { 5: 0.754, 6: 0.707, 7: 0.666, 8: 0.632, 9: 0.602, 10: 0.576, 11: 0.553, 12: 0.532, 13: 0.514, 14: 0.497, 15: 0.482, 16: 0.468, 17: 0.456, 18: 0.444, 19: 0.433, 20: 0.423, 21: 0.413, 22: 0.404, 23: 0.396, 24: 0.388, 25: 0.381, 26: 0.374, 27: 0.367, 28: 0.361, 29: 0.355, 30: 0.349, 35: 0.325, 40: 0.304, 45: 0.288, 50: 0.273 }, "0.01": { 5: 0.874, 6: 0.834, 7: 0.798, 8: 0.765, 9: 0.735, 10: 0.708, 11: 0.684, 12: 0.661, 13: 0.641, 14: 0.623, 15: 0.606, 16: 0.590, 17: 0.575, 18: 0.561, 19: 0.549, 20: 0.537, 21: 0.526, 22: 0.515, 23: 0.505, 24: 0.496, 25: 0.487, 26: 0.479, 27: 0.471, 28: 0.463, 29: 0.456, 30: 0.449, 35: 0.418, 40: 0.393, 45: 0.372, 50: 0.354 } };
+    function getRTabel(n, a) { const t = R_TABEL[a]; const k = Object.keys(t).map(Number).sort((a, b) => a - b); let b = k[0]; for (const x of k) { if (x <= n) b = x; } return t[b]; }
+
+    const pageTitles = { input: 'Dashboard — Input Data', hasil: 'Hasil Analisis', teori: 'Panduan Rumus' };
+    function navTo(p, el) {
+      document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+      document.getElementById('page-' + p).classList.add('active');
+      document.getElementById('page-title').textContent = pageTitles[p];
+      if (el) { document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active')); el.classList.add('active'); }
+    }
+
+    function buildTable() {
+      const ns = Math.max(5, Math.min(50, parseInt(document.getElementById('nSiswa').value) || 10));
+      const nq = Math.max(2, Math.min(30, parseInt(document.getElementById('nSoal').value) || 10));
+      document.getElementById('nSiswa').value = ns; document.getElementById('nSoal').value = nq;
+      let h = '<table><thead><tr><th style="text-align:left;padding-left:14px;min-width:90px">Nama Siswa</th>';
+      for (let q = 1; q <= nq; q++)h += `<th>S${q}</th>`;
+      h += '<th>Skor</th></tr><tr><th style="text-align:left;padding-left:14px;font-size:10px">Kunci</th>';
+      for (let q = 0; q < nq; q++)h += `<th><input class="ki" id="key${q}" maxlength="1" placeholder="?"></th>`;
+      h += '<th></th></tr></thead><tbody>';
+      for (let i = 0; i < ns; i++) {
+        h += `<tr style="${i % 2 ? 'background:var(--color-background-secondary)' : ''}"><td class="name-l"><input type="text" id="name${i}" value="Siswa ${i + 1}" style="width:76px;border:none;background:transparent;font-size:12px;color:var(--color-text-primary)"></td>`;
+        for (let q = 0; q < nq; q++)h += `<td><input type="text" id="ans${i}_${q}" maxlength="1" placeholder="—"></td>`;
+        h += `<td class="sc-cell" id="sc${i}">—</td></tr>`;
+      }
+      h += '</tbody></table>';
+      document.getElementById('tableWrap').innerHTML = h;
+      document.querySelectorAll('[id^=ans],[id^=key]').forEach(inp => {
+        inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase(); updateScores(ns, nq); });
+      });
+    }
+
+    function updateScores(ns, nq) {
+      const keys = Array.from({ length: nq }, (_, q) => (document.getElementById('key' + q) || { value: '' }).value.trim().toUpperCase());
+      for (let i = 0; i < ns; i++) {
+        let sc = 0; for (let q = 0; q < nq; q++) { const a = (document.getElementById(`ans${i}_${q}`) || { value: '' }).value.trim().toUpperCase(); if (a && keys[q] && a === keys[q]) sc++; }
+        const el = document.getElementById('sc' + i); if (el) el.textContent = sc;
+      }
+    }
+
+    function loadContoh() {
+      const key20 = ['A', 'B', 'B', 'A', 'C', 'C', 'A', 'C', 'D', 'E', 'E', 'D', 'D', 'C', 'C', 'B', 'B', 'A', 'A', 'E'];
+      const ans20 = [['E', 'D', 'D', 'C', 'C', 'B', 'B', 'C', 'B', 'B', 'B', 'A', 'B', 'A', 'C', 'C', 'C', 'B', 'B', 'A'], ['C', 'D', 'E', 'E', 'C', 'B', 'B', 'A', 'A', 'A', 'A', 'B', 'B', 'A', 'C', 'C', 'A', 'C', 'C', 'A'], ['E', 'D', 'D', 'C', 'C', 'B', 'B', 'C', 'B', 'B', 'B', 'B', 'A', 'C', 'C', 'C', 'A', 'C', 'D', 'E'], ['E', 'D', 'D', 'C', 'C', 'C', 'B', 'B', 'A', 'A', 'A', 'B', 'B', 'A', 'D', 'C', 'A', 'C', 'D', 'E'], ['E', 'A', 'C', 'C', 'A', 'C', 'D', 'E', 'E', 'E', 'B', 'A', 'B', 'A', 'D', 'C', 'A', 'C', 'D', 'E'], ['D', 'D', 'E', 'D', 'D', 'B', 'B', 'C', 'B', 'B', 'B', 'B', 'A', 'D', 'C', 'A', 'C', 'C', 'A', 'D'], ['C', 'D', 'E', 'E', 'C', 'B', 'B', 'A', 'A', 'C', 'A', 'B', 'B', 'A', 'D', 'C', 'A', 'C', 'C', 'A'], ['E', 'D', 'D', 'C', 'B', 'B', 'A', 'C', 'B', 'B', 'C', 'A', 'C', 'D', 'E', 'E', 'D', 'D', 'D', 'E'], ['D', 'A', 'C', 'C', 'A', 'C', 'D', 'E', 'E', 'E', 'A', 'B', 'B', 'C', 'A', 'C', 'D', 'E', 'E', 'D'], ['B', 'B', 'A', 'C', 'C', 'B', 'B', 'C', 'B', 'B', 'A', 'C', 'C', 'A', 'C', 'D', 'E', 'E', 'D', 'E'], ['D', 'E', 'E', 'A', 'A', 'C', 'C', 'A', 'A', 'D', 'A', 'A', 'A', 'B', 'B', 'C', 'A', 'B', 'C', 'D'], ['C', 'D', 'D', 'E', 'E', 'A', 'A', 'C', 'C', 'A', 'A', 'D', 'A', 'A', 'A', 'B', 'B', 'C', 'A', 'C'], ['D', 'D', 'E', 'E', 'A', 'A', 'C', 'A', 'A', 'A', 'C', 'A', 'A', 'D', 'B', 'B', 'C', 'A', 'C', 'E'], ['E', 'D', 'D', 'C', 'C', 'B', 'B', 'A', 'A', 'A', 'A', 'B', 'B', 'A', 'C', 'C', 'B', 'B', 'A', 'A'], ['A', 'B', 'B', 'A', 'C', 'C', 'A', 'C', 'D', 'E', 'E', 'A', 'A', 'A', 'B', 'B', 'A', 'C', 'C', 'A'], ['C', 'D', 'E', 'E', 'D', 'D', 'C', 'C', 'B', 'B', 'A', 'A', 'A', 'A', 'B', 'B', 'A', 'C', 'B', 'B'], ['A', 'C', 'A', 'C', 'D', 'E', 'E', 'D', 'D', 'E', 'A', 'C', 'C', 'A', 'C', 'D', 'E', 'E', 'B', 'D'], ['B', 'B', 'A', 'C', 'C', 'B', 'B', 'A', 'A', 'C', 'A', 'B', 'C', 'A', 'C', 'D', 'E', 'E', 'D', 'D'], ['C', 'A', 'C', 'D', 'E', 'E', 'B', 'B', 'A', 'E', 'A', 'B', 'B', 'A', 'C', 'C', 'C', 'C', 'A', 'C'], ['E', 'D', 'D', 'B', 'B', 'A', 'B', 'A', 'A', 'E', 'B', 'A', 'C', 'A', 'C', 'D', 'E', 'E', 'D', 'D']];
+      document.getElementById('nSiswa').value = 20; document.getElementById('nSoal').value = 20;
+      buildTable();
+      setTimeout(() => {
+        key20.forEach((k, q) => { const el = document.getElementById('key' + q); if (el) el.value = k; });
+        ans20.forEach((row, i) => { row.forEach((a, q) => { const el = document.getElementById(`ans${i}_${q}`); if (el) el.value = a; }); });
+        ['Siswa 1', 'Siswa 2', 'Siswa 3', 'Siswa 4', 'Siswa 5', 'Siswa 6', 'Siswa 7', 'Siswa 8', 'Siswa 9', 'Siswa 10', 'Siswa 11', 'Siswa 12', 'Siswa 13', 'Siswa 14', 'Siswa 15', 'Siswa 16', 'Siswa 17', 'Siswa 18', 'Siswa 19', 'Siswa 20'].forEach((n, i) => { const el = document.getElementById('name' + i); if (el) el.value = n; });
+        updateScores(20, 20);
+      }, 50);
+    }
+
+    function clearAll() { document.getElementById('hasilContent').innerHTML = '<div class="hasil-empty"><i class="ti ti-chart-bar" aria-hidden="true"></i><p style="font-weight:500;margin-bottom:4px">Belum ada hasil analisis</p><p style="font-size:12px">Isi data lalu klik Hitung di tab Input Data</p><button class="btn btn-primary" style="margin-top:14px" onclick="navTo(\'input\',null)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ke Input Data</button></div>'; document.getElementById('valid-badge').textContent = '–'; buildTable(); }
+
+    function hitung() {
+      const ns = parseInt(document.getElementById('nSiswa').value);
+      const nq = parseInt(document.getElementById('nSoal').value);
+      const alpha = document.getElementById('alpha').value;
+      const keys = Array.from({ length: nq }, (_, q) => (document.getElementById('key' + q) || { value: '' }).value.trim().toUpperCase());
+      if (keys.some(k => !k)) { alert('Lengkapi kunci jawaban!'); return; }
+      const matrix = [], totals = [];
+      for (let i = 0; i < ns; i++) { const row = []; for (let q = 0; q < nq; q++) { const a = (document.getElementById(`ans${i}_${q}`) || { value: '' }).value.trim().toUpperCase(); row.push(a === keys[q] ? 1 : 0); } matrix.push(row); totals.push(row.reduce((a, b) => a + b, 0)); }
+      const meanT = totals.reduce((a, b) => a + b, 0) / ns;
+      const varT = totals.reduce((a, b) => a + (b - meanT) ** 2, 0) / ns;
+      const stdT = Math.sqrt(varT) || 1;
+      const rtbl = getRTabel(ns, alpha);
+      const sortedIdx = [...Array(ns).keys()].sort((a, b) => totals[b] - totals[a]);
+      const half = Math.floor(ns / 2);
+      const upper = sortedIdx.slice(0, half), lower = sortedIdx.slice(ns - half);
+      const qRes = []; let pqSum = 0;
+      for (let q = 0; q < nq; q++) {
+        const col = matrix.map(r => r[q]); const correct = col.reduce((a, b) => a + b, 0); const p = correct / ns, qv = 1 - p; pqSum += p * qv;
+        const upperC = upper.reduce((a, i) => a + matrix[i][q], 0), lowerC = lower.reduce((a, i) => a + matrix[i][q], 0);
+        const D = half > 0 ? (upperC - lowerC) / half : 0;
+        const ci = col.map((v, i) => v === 1 ? i : -1).filter(i => i >= 0); let rpbis = 0;
+        if (p > 0 && p < 1 && ci.length > 0) { const mp = ci.reduce((a, i) => a + totals[i], 0) / ci.length; rpbis = ((mp - meanT) / stdT) * Math.sqrt(p / qv); }
+        qRes.push({ q: q + 1, correct, p, D, rpbis, upperC, lowerC });
+      }
+      const kr20 = nq > 1 ? (nq / (nq - 1)) * (1 - pqSum / varT) : 0;
+      const vc = r => Math.abs(r) >= 0.40 ? 'Sangat Valid' : Math.abs(r) >= 0.30 ? 'Valid' : Math.abs(r) >= 0.20 ? 'Cukup Valid' : 'Tidak Valid';
+      const vt = r => Math.abs(r) >= 0.40 ? 'tv' : Math.abs(r) >= 0.30 ? 'tok' : Math.abs(r) >= 0.20 ? 'twarn' : 'tbad';
+      const dc = d => d >= 0.40 ? 'Sangat Baik' : d >= 0.30 ? 'Baik' : d >= 0.20 ? 'Cukup' : d >= 0 ? 'Jelek' : 'Sangat Jelek';
+      const dt = d => d >= 0.40 ? 'tsb' : d >= 0.30 ? 'tb' : d >= 0.20 ? 'tc' : 'tj';
+      const pc = p => p > 0.70 ? 'Mudah' : p >= 0.30 ? 'Sedang' : 'Sukar';
+      const pt = p => p > 0.70 ? 'tm' : p >= 0.30 ? 'ts' : 'tsk';
+      const kt = k => k >= 0.70 ? 'tsb' : k >= 0.40 ? 'tc' : 'tbad';
+      const kc = k => k >= 0.70 ? 'Tinggi' : k >= 0.40 ? 'Sedang' : 'Rendah';
+      const nValid = qRes.filter(r => Math.abs(r.rpbis) >= rtbl).length;
+      const nMudah = qRes.filter(r => r.p > 0.70).length, nSedang = qRes.filter(r => r.p >= 0.30 && r.p <= 0.70).length, nSukar = qRes.filter(r => r.p < 0.30).length;
+      const nDP = qRes.filter(r => r.D >= 0.20).length;
+      document.getElementById('valid-badge').textContent = nValid + '/' + nq;
+
+      let html = `<div class="section-title"><i class="ti ti-chart-pie" aria-hidden="true"></i> Ringkasan Hasil</div>
+      <div class="metrics">
+        <div class="metric"><div class="m-accent" style="background:#185FA5"></div><div class="lbl">Total Siswa</div><div class="val">${ns}</div><div class="sub">${nq} butir soal</div></div>
+        <div class="metric"><div class="m-accent" style="background:#185FA5"></div><div class="lbl">Rata-rata Skor</div><div class="val">${meanT.toFixed(2)}</div><div class="sub">dari ${nq} soal</div></div>
+        <div class="metric"><div class="m-accent" style="background:#534AB7"></div><div class="lbl">KR-20</div><div class="val">${kr20.toFixed(3)}</div><div class="sub"><span class="tag ${kt(kr20)}">${kc(kr20)}</span></div></div>
+        <div class="metric"><div class="m-accent" style="background:#3B6D11"></div><div class="lbl">Soal Valid</div><div class="val">${nValid}<span style="font-size:14px;font-weight:400;color:var(--color-text-secondary)">/${nq}</span></div><div class="sub">r tabel ${rtbl}</div></div>
+        <div class="metric"><div class="m-accent" style="background:#3B6D11"></div><div class="lbl">DP Baik</div><div class="val">${nDP}<span style="font-size:14px;font-weight:400;color:var(--color-text-secondary)">/${nq}</span></div></div>
+        <div class="metric"><div class="m-accent" style="background:#854F0B"></div><div class="lbl">M / S / Sukar</div><div class="val" style="font-size:17px">${nMudah}·${nSedang}·${nSukar}</div></div>
+      </div>
+
+      <div class="section-title" style="margin-top:4px"><i class="ti ti-table" aria-hidden="true"></i> Detail Per Butir Soal</div>
+      <div class="tbl-card"><div class="tbl-wrap"><table>
+        <thead><tr><th>No</th><th>∑ Benar</th><th>P</th><th>Tk. Kesukaran</th><th>Atas</th><th>Bawah</th><th>D</th><th>Daya Pembeda</th><th>r_pbis</th><th>Validitas</th><th>Status</th></tr></thead><tbody>`;
+      qRes.forEach(r => {
+        const isV = Math.abs(r.rpbis) >= rtbl;
+        html += `<tr><td style="font-weight:500">${r.q}</td><td>${r.correct}</td><td>${r.p.toFixed(3)}</td><td><span class="tag ${pt(r.p)}">${pc(r.p)}</span></td><td>${r.upperC}</td><td>${r.lowerC}</td><td>${r.D.toFixed(3)}</td><td><span class="tag ${dt(r.D)}">${dc(r.D)}</span></td><td style="font-family:var(--font-mono);font-size:11px">${r.rpbis.toFixed(4)}</td><td><span class="tag ${vt(r.rpbis)}">${vc(r.rpbis)}</span></td><td><span class="tag ${isV ? 'tv' : 'tiv'}">${isV ? 'Valid' : 'Invalid'}</span></td></tr>`;
+      });
+      html += `</tbody></table></div></div>
+
+      <div class="section-title" style="margin-top:4px"><i class="ti ti-calculator" aria-hidden="true"></i> Rincian KR-20</div>
+      <div class="tbl-card"><div style="padding:14px 16px"><div class="stat-list">
+        <div class="stat-row"><span class="stat-lbl">Jumlah soal (n)</span><span class="stat-val">${nq}</span></div>
+        <div class="stat-row"><span class="stat-lbl">Rata-rata skor (Mt)</span><span class="stat-val">${meanT.toFixed(4)}</span></div>
+        <div class="stat-row"><span class="stat-lbl">Varians skor total (S²t)</span><span class="stat-val">${varT.toFixed(4)}</span></div>
+        <div class="stat-row"><span class="stat-lbl">Standar deviasi (St)</span><span class="stat-val">${stdT.toFixed(4)}</span></div>
+        <div class="stat-row"><span class="stat-lbl">Jumlah Σpq</span><span class="stat-val">${pqSum.toFixed(4)}</span></div>
+        <div class="stat-row"><span class="stat-lbl">KR-20 = (${nq}/${nq - 1}) × (1 − ${pqSum.toFixed(3)}/${varT.toFixed(3)})</span><span class="stat-val" style="color:#534AB7">${kr20.toFixed(4)} <span class="tag ${kt(kr20)}">${kc(kr20)}</span></span></div>
+      </div></div></div>`;
+
+      document.getElementById('hasilContent').innerHTML = html;
+      navTo('hasil', document.querySelectorAll('.nav-item')[2]);
+    }
+
+    buildTable();
+  </script>
+
+</body>
+
+</html>
